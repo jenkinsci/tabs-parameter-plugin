@@ -57,7 +57,8 @@ An index out of range makes the request fail.
 ## Triggering a build from a pipeline
 
 The `build` step can pass a `TabsGroupParameterValue`. Tabs are given in the same order as in the job definition,
-each with its `name` and its parameter values. `selectedTabIndex` is the zero-based index of the selected tab, it is required. Parameters that are not given have no value, they do not use their default.
+each with its `name` and its parameter values. `selectedTabIndex` is the zero-based index of the selected tab, it is required. Parameters of a given tab that are not given have no value, they do not use their default.
+When the tabs group is not given at all, the defaults of its parameters are used and the first tab is selected.
 
 ```groovy
 build job: 'my-job', parameters: [
