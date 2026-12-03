@@ -243,6 +243,32 @@ class TabsGroupParameterDefinitionTest {
     }
 
     @Test
+    void defaultParameterValueUsesDefaultsOfFirstTab(JenkinsRule jenkins) {
+        var definition = generateTabConfig().get(0);
+
+        var value = definition.getDefaultParameterValue();
+
+        assertEquals(definition.getTabs().get(0).getUid(), value.getSelectedTabUid());
+        assertEquals(2, value.getTabsValues().size());
+        assertEquals("def", value.getTabsValues().get(0).getParameters().get(0).getValue());
+        assertNull(new TabsGroupParameterDefinition("empty", List.of()).getDefaultParameterValue());
+    }
+
+    @Test
+    void buildTriggeredWithoutParametersUsesDefaults(JenkinsRule jenkins) throws Exception {
+        WorkflowJob job = jenkins.createProject(WorkflowJob.class, "scm-triggered");
+        var tab = new TabParametersDefinition("tab1", List.of(new StringParameterDefinition("foo", "bar")));
+        job.addProperty(new ParametersDefinitionProperty(new TabsGroupParameterDefinition("group", List.of(tab))));
+        job.setDefinition(new CpsFlowDefinition(
+                "node { echo \"selected=${params.group.selectedTab} foo=${params.group.selectedParams.foo}\" }", true));
+
+        // like a build started by an SCM scan or polling, without any parameter
+        WorkflowRun run = jenkins.assertBuildStatusSuccess(job.scheduleBuild2(0));
+
+        jenkins.assertLogContains("selected=tab1 foo=bar", run);
+    }
+
+    @Test
     void copyWithDefaultValueIgnoresOtherValueTypes(JenkinsRule jenkins) {
         var definition = generateTabConfig().get(0);
 

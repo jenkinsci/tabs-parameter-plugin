@@ -131,6 +131,27 @@ public class TabsGroupParameterDefinition extends ParameterDefinition {
                 getName(), tabsValues, tabsValues.get(selectedIndex).getUid());
     }
 
+    /** Used when the job is triggered without a value for this parameter, e.g. by the pipeline build step. */
+    @Override
+    public TabsGroupParameterValue getDefaultParameterValue() {
+        if (tabs.isEmpty()) {
+            return null;
+        }
+        var tabsValues = new ArrayList<TabParametersValue>();
+        for (TabParametersDefinition tab : tabs) {
+            var parametersValues = new ArrayList<ParameterValue>();
+            for (ParameterDefinition parameter : tab.getParameters()) {
+                var value = parameter.getDefaultParameterValue();
+                if (value != null) {
+                    parametersValues.add(value);
+                }
+            }
+            tabsValues.add(new TabParametersValue(tab.getUid(), tab.getName(), parametersValues));
+        }
+        return new TabsGroupParameterValue(
+                getName(), tabsValues, tabsValues.get(0).getUid());
+    }
+
     /** Zero-based index of the selected tab, the first tab when absent. */
     private int parseSelectedTabIndex(String raw) {
         if (raw == null || raw.isBlank()) {
